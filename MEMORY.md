@@ -76,7 +76,7 @@
 ### 빌드/설치 시 필요한 로컬 셋업 (저장소에 없음)
 - `local.properties`: `sdk.dir=/Users/rlarhsid/Library/Android/sdk` (없으면 빌드 실패).
 - `app/google-services.json`: 구글 서비스 플러그인이 요구. 더미 생성함. 디버그 빌드는 패키지명 접미사 `.debug`를 쓰므로 `me.rerere.rikkahub`와 `me.rerere.rikkahub.debug` 두 클라이언트 항목 필요.
-- 설치: `adb install -r app/build/outputs/apk/github/debug/app-github-arm64-v8a-debug.apk` (기기: Samsung A024/Metroid, arm64).
+- 설치: `adb install -r app/build/outputs/apk/github/debug/app-github-arm64-v8a-debug.apk`. 설치 기기(모두 arm64): Samsung A024/Metroid, Galaxy S24 Ultra/SM-S928N(시리얼 `R3CX10TK72K`, 2026-12-13 설치). S24 Ultra에는 릴리스 버전(`me.rerere.rikkahub`)도 함께 설치되어 있음.
 
 ### 깃허브 레포 (2026-12-13 생성) — 공개 포크
 - 최종: **공개 포크** https://github.com/creveld/rikkahub (계정 `creveld`, 기본 브랜치 `master`, `fork=true`, `parent=rikkahub/rikkahub`). 원본 포크 목록에도 뜸.
