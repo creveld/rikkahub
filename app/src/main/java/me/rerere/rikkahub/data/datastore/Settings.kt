@@ -86,6 +86,8 @@ data class Settings(
     val webServerLocalhostOnly: Boolean = false,
     val backupReminderConfig: BackupReminderConfig = BackupReminderConfig(),
     val sponsorAlertDismissedAt: Int = 0,
+    // GODMODE: 打开后所有需要用户审批的工具调用都自动批准（ask_user 除外，它需要用户作答）
+    val godMode: Boolean = false,
 ) {
     companion object {
         // 构造一个用于初始化的settings, 但它不能用于保存，防止使用初始值存储
