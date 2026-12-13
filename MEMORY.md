@@ -66,7 +66,7 @@
 ### 페이지 구성 (CardGroup 섹션)
 1. 시스템 권한: 카메라/마이크/알림(API33+)/로컬 네트워크(API37+) — `PermissionTypes.kt`의 기존 상수 재사용, 상태 배지(허용됨/거부됨/요청 안 함), 탭 시 요청.
 2. 특수 권한: 사용 액세스(`hasUsageStatsPermission`), 오버레이(`Settings.canDrawOverlays`), 접근성(`isPhoneUseCheckedInSystem`, PhoneUse 지원 시만), 캘린더(READ/WRITE), 모든 파일 접근(`Environment.isExternalStorageManager`, 워크스페이스 있을 때만). 시스템 설정 페이지로 이동, `LifecycleResumeEffect`로 복귀 시 새로고침.
-3. 도구 승인: 워크스페이스 툴(오버라이드 반영해 승인 필요한 것만), MCP 툴(`needsApproval=true`인 것), `calendar_create`, `ask_user`. GODMODE 켜지면 ask_user 외 "자동 승인" 배지.
+3. 도구 승인: 워크스페이스 툴(오버라이드 반영해 승인 필요한 것만, 워크스페이스 이름은 표시 안 함), MCP 툴(`needsApproval=true`인 것), `calendar_create`. GODMODE 켜지면 전부 "자동 승인" 배지. (초기엔 `ask_user`도 있었으나 사용 요청으로 목록에서 제거 — 단 GODMODE의 자동 승인 제외 동작은 유지.)
 4. GODMODE 토글: 페이지 최하단, `switchItem`으로 `vm.updateSettings { it.copy(godMode = it) }`.
 
 ### GODMODE 동작 원리
@@ -78,6 +78,21 @@
 - `app/google-services.json`: 구글 서비스 플러그인이 요구. 더미 생성함. 디버그 빌드는 패키지명 접미사 `.debug`를 쓰므로 `me.rerere.rikkahub`와 `me.rerere.rikkahub.debug` 두 클라이언트 항목 필요.
 - 설치: `adb install -r app/build/outputs/apk/github/debug/app-github-arm64-v8a-debug.apk` (기기: Samsung A024/Metroid, arm64).
 
+### 깃허브 레포 (2026-12-13 생성) — 공개 포크
+- 최종: **공개 포크** https://github.com/creveld/rikkahub (계정 `creveld`, 기본 브랜치 `master`, `fork=true`, `parent=rikkahub/rikkahub`). 원본 포크 목록에도 뜸.
+- 리모트: `origin` = 내 포크(creveld/rikkahub), `upstream` = 원본(rikkahub/rikkahub). `master`는 `origin/master` 추적.
+- 원본 업데이트 병합: `git fetch upstream && git merge upstream/master` (또는 GitHub의 Sync fork 버튼).
+- push 커밋: `2e73f8f6` (권한 페이지 + GODMODE + 번역 검수 + 디버그 배너 제거). 원본 HEAD `077924ae`의 직계 자식이라 fast-forward로 올라감.
+
+#### 비공개 ↔ 포크 링크 트레이드오프 (중요)
+- 공개 레포를 포크하면 기본이 공개 포크. 이를 비공개로 바꾸면(`gh repo edit --visibility private --accept-visibility-change-consequences`) GitHub이 포크 네트워크에서 **분리**시킴(`isFork=false`, `parent=null`). 즉 공개 원본의 포크는 비공개와 포크 링크를 동시 보유 불가.
+- 사용자는 최종적으로 **공개 포크**를 선택함. 비공개로 바꿨다가 다시 삭제·재포크해 공개 포크로 되돌림.
+
+#### 인증 과정 (계정 문제)
+- 기존 계정 `rlarhsid`는 정지(suspended)되어 사용 불가 → 로그아웃. 새 계정 `creveld`로 디바이스 코드 방식 로그인.
+- 필요 스코프를 순차 추가 인증: `workflow`(워크플로우 파일 push용), `delete_repo`(임시 레포 삭제용). `gh auth setup-git`으로 git HTTPS 인증 구성.
+- 이름 충돌로 포크가 `rikkahub-1`로 생겼다가 정리 과정 중 삭제됨. 최종적으로 `creveld/rikkahub` 하나만 남음.
+
 ### 후속 수정 (2026-12-13, 사용 요청)
 - 앱 최상단 디버그 배너(`[开发模式]`, `BuildConfig.DEBUG` 블록) 제거 — `RouteActivity.kt`.
 - 권한 페이지 도구 승인 목록에서 "사용자에게 질문하기"(ask_user) 항목 제거, GODMODE 설명에서 "다만 사용자에게 하는 질문은..." 문장 제거(EN/KO). 미사용 문자열 `setting_permission_page_ask_user`와 `Chat01` import도 정리.
@@ -85,6 +100,6 @@
 - `SettingPermissionPage.kt` 컴파일 버그 수정: GODMODE 토글 `onCheckedChange` 람다의 `it`가 내부 `updateSettings` 람다의 `Settings`로 섀도잉되어 타입 불일치 → `{ checked -> ... it.copy(godMode = checked) }`로 수정.
 
 ### 검증
-- 양쪽 strings.xml XML well-formed, 키 중복 없음, 페이지가 참조하는 41개 키 모두 EN/KO에 존재.
-- 사용 아이콘 12종이 hugeicons 라이브러리에서 `HugeIcons.*` 확장 프로퍼티로 존재함을 javap로 확인.
-- 빌드는 하지 않음(요청 상태).
+- 양쪽 strings.xml XML well-formed, 키 중복 없음, 페이지가 참조하는 키 모두 EN/KO에 존재. 최종 검수 패스서 신규 문구의 오타("승인 승인" 2건)·표기 불일치("폰 유즈"→"휴대폰 사용")·부자연스러운 표현 수정.
+- 사용 아이콘이 hugeicons 라이브러리에서 `HugeIcons.*` 확장 프로퍼티로 존재함을 javap로 확인.
+- 빌드 성공(`assembleGithubDebug`) 후 `adb install -r`로 Samsung A024에 설치 완료. 컴파일 오류 1건(람다 `it` 섀도잉)을 빌드가 잡아 수정함.
